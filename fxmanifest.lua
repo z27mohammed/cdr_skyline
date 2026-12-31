@@ -5,7 +5,7 @@ lua54 'yes'
 name 'cdr_skyline'
 author 'Cedar Scripts'
 description 'Skyline Crew: a stacking game on arcade cabinets you place in the game. Scores checked by the server, leaderboards. Qbox / QBCore / ESX / standalone. EN / IT / AR (RTL) / DE / FR / ES / PT-BR / TR / PL / NL. Support: discord.gg/N7MJxzhPAS'
-version '1.0.0'
+version '1.0.1'
 license 'MIT'
 
 dependencies {

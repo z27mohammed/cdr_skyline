@@ -118,21 +118,46 @@ lib.callback.register('cdr_skyline:submit', Plays.Submit)
 local PERIODS = { day = true, week = true, all = true }
 
 function Boards.Clear() boardCache = {} end
+AddEventHandler('cdr_pocket:server:runVerified', Boards.Clear)       -- a run on the phone, for the shared list
+
+local function read(period)
+    if period == 'all' then
+        return MySQL.query.await('SELECT identifier, name, score, at, score_id AS id FROM cdr_skyline_best ORDER BY score DESC, at ASC LIMIT 25') or {}
+    else
+        local since = DB.Since(period)
+        return MySQL.query.await('SELECT s.identifier, MAX(s.name) AS name, s.score, MIN(s.at) AS at, MIN(s.id) AS id FROM cdr_skyline_scores s JOIN (SELECT identifier, MAX(score) AS top FROM cdr_skyline_scores WHERE at >= ? AND score > 0 GROUP BY identifier) b ON b.identifier = s.identifier AND b.top = s.score WHERE s.at >= ? GROUP BY s.identifier, s.score ORDER BY s.score DESC, at ASC LIMIT 25', { since, since }) or {}
+    end
+end
+
+local asking = {}                    -- period -> the question the database has not answered yet
+
+--- One question per period at a time, whoever comes meanwhile waits for the same answer. After 30 seconds without an answer
+--- it counts as failed, so a lost one cannot hold up the list for ever.
+local function ask(period)
+    local q = { cache = boardCache, answer = promise.new() }
+    asking[period] = q
+    local function done(ok, rows)
+        if asking[period] ~= q then return end
+        asking[period] = nil
+        if not ok then return q.answer:reject(rows) end
+        q.cache[period] = { at = GetGameTimer(), rows = rows }        -- into the cache of the question: cleared meanwhile = not kept
+        q.answer:resolve(rows)
+    end
+    CreateThread(function() done(pcall(read, period)) end)
+    SetTimeout(30000, function() done(false, 'the database did not answer') end)
+    return q
+end
 
 --- The best run of each player. @return { identifier, name, score, at, id }[]
 function Boards.Top(period)
-    local hit = boardCache[period]
-    if hit and GetGameTimer() - hit.at < 30000 then return hit.rows end
-    local rows
-    if period == 'all' then
-        rows = MySQL.query.await('SELECT identifier, name, score, at, score_id AS id FROM cdr_skyline_best ORDER BY score DESC, at ASC LIMIT 25')
-    else
-        local since = DB.Since(period)
-        rows = MySQL.query.await('SELECT s.identifier, MAX(s.name) AS name, s.score, MIN(s.at) AS at, MIN(s.id) AS id FROM cdr_skyline_scores s JOIN (SELECT identifier, MAX(score) AS top FROM cdr_skyline_scores WHERE at >= ? AND score > 0 GROUP BY identifier) b ON b.identifier = s.identifier AND b.top = s.score WHERE s.at >= ? GROUP BY s.identifier, s.score ORDER BY s.score DESC, at ASC LIMIT 25', { since, since })
+    local q = asking[period]
+    if q and q.cache ~= boardCache then            -- a run was saved after this question: its answer is too old for whoever asks now
+        pcall(Citizen.Await, q.answer)
+        q = asking[period]
     end
-    rows = rows or {}
-    boardCache[period] = { at = GetGameTimer(), rows = rows }
-    return rows
+    local hit = boardCache[period]
+    if not q and hit and GetGameTimer() - hit.at < 30000 then return hit.rows end
+    return Citizen.Await((q or ask(period)).answer)
 end
 
 function Boards.Request(src, period)
