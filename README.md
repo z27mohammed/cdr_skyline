@@ -108,7 +108,7 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 License: MIT. The fonts Lalezar, Jost and Tajawal are under the SIL Open Font License, see `web/fonts/`.
 
 ## More from Cedar Scripts
-**Like it?** Skyline Crew is one of the eight games of [Cedar Arcade](https://cedarscripts.gumroad.com/l/cdr-arcade), our paid arcade (€24.99) with tickets, prizes and tournaments. **[Play 2 more of its games in your browser](https://z27mohammed.github.io/cedar-demos/arcade/)** · [Docs](https://github.com/z27mohammed/cdr_arcade-docs)
+**Like it?** Skyline Crew is one of the eight games of [Cedar Arcade](https://cedar-scripts.tebex.store/package/7930388), our paid arcade (€24.99 plus VAT) with tickets, prizes and tournaments. **[Play 2 more of its games in your browser](https://z27mohammed.github.io/cedar-demos/arcade/)** · [Docs](https://github.com/z27mohammed/cdr_arcade-docs)
 
 - **Free:** [cdr_chess](https://github.com/z27mohammed/cdr_chess), chess at a table, others can watch live. **[Play it in your browser](https://z27mohammed.github.io/cedar-demos/chess/)**
 - **Free:** [cdr_boombox](https://github.com/z27mohammed/cdr_boombox), a boombox everybody nearby hears, with its own music. **[Hear it in your browser](https://z27mohammed.github.io/cedar-demos/boombox/)**
